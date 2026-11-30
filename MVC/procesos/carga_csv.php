@@ -1,10 +1,8 @@
 <?php
- require_once 'Classes/PHPExcel/IOFactory.php';
+ require_once __DIR__ . '/../../vendor/autoload.php';
 
- $fileType = PHPExcel_IOFactory::identify($fileName);
- $objReader = PHPExcel_IOFactory::createReader($fileType);
- $objPHPExcel = $objReader->load($fileName);
- $XLSheet = $objPHPExcel->getSheet();
+ $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($fileName);
+ $XLSheet = $spreadsheet->getSheet(0);
 
  $Visa = new Visa();
  $Visa->setUsuario($Usuario->getId());
@@ -63,10 +61,9 @@
      ++$sheetRow;
  }
 
- $XLSheet->__destruct();
- $objPHPExcel->__destruct();
+ $spreadsheet->disconnectWorksheets();
  unset($XLSheet);
- unset($objPHPExcel);
+ unset($spreadsheet);
 
 ?>
 
