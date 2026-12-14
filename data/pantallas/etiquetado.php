@@ -4,9 +4,12 @@
 	  <div class="modal-header btn-primary">
 	   <h4 class="modal-title">Etiquetado del Movimiento</h4>
 	  </div>
-	  <form role="form" method="post">
+	  <form role="form" method="post" class="ajax-modal-form">
 	  <div class="modal-body">
-	  <?php 
+	  <?php
+	  $escapa = function ($valor) {
+            return htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+	  };
 	  $piso = new Piso();
 	  $piso->setUsuario($Usuario->getId());
 	  $data = $piso->listado();
@@ -28,7 +31,7 @@
   		$name = $Propi->listado();
   		echo '<button type="button" class="'.$css.'" onClick="cambiaEstilo(this)" >
    		   <label class="checkbox-inline">
-   		    <input class="oculto" name="PisoSel[]" '.$chk.' type="checkbox" value="'.$reg["id"].'">'.$reg["nombre"].' - '.$name[0]['nombre'].'
+                    <input class="oculto" name="PisoSel[]" '.$chk.' type="checkbox" value="'.$escapa($reg["id"]).'">'.$escapa($reg["nombre"]).' - '.$escapa($name[0]['nombre']).'
    		   </label>
    		  </button>';
   	   }
@@ -54,7 +57,7 @@
 	   	$chk=($asg)?'checked':'';
 	   	echo '<button type="button" class="'.$css.'" onClick="cambiaEstilo(this)" >
 	   		   <label class="checkbox-inline">
-	   		    <input class="oculto" name="EtqSel[]" '.$chk.' type="checkbox" value="'.$reg["id"].'">'.$reg["descripcion"].'
+                    <input class="oculto" name="EtqSel[]" '.$chk.' type="checkbox" value="'.$escapa($reg["id"]).'">'.$escapa($reg["descripcion"]).'
 	   		   </label>
 	   		  </button>';
 	   }
@@ -63,13 +66,16 @@
 	  </div>
 	  <div class="modal-footer">
 	    <input type="hidden" name="movimiento" value="<?php echo $Enlace->getExtra(); ?>">
-	    <button type="submit" name="accion" value="<?php echo (($Enlace->getEnlace()=='AsignaEtiqueta')?'GuardarEtiquetado':'GuardarEtiquetadoSplit'); ?>" class="btn btn-default">Guardar</button>
+	    <input type="hidden" name="irA" value="ListadoMovimiento">
+	    <input type="hidden" name="accion" value="<?php echo (($Enlace->getEnlace()=='AsignaEtiqueta')?'GuardarEtiquetado':'GuardarEtiquetadoSplit'); ?>">
+	    <button type="submit" class="btn btn-default">Guardar</button>
 	    <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
 	  </div>
 	 </form> 
 	</div>
    </div>
   </div>
-  <script> $("#modalGestionRecordatorio").modal(); </script>
-
+  <?php if (!isset($ajaxModal) || !$ajaxModal) { ?>
+  <script>$("#modalGestionRecordatorio").modal();</script>
+  <?php } ?>
 

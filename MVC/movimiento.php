@@ -86,56 +86,60 @@ class servicioMovimiento {
 		return $data;
 	}
 	
-	public function listaMovimiento($user, $mes, $año) {
-		$filtro = array (
-					0=>array("tipo"=>"s", "dato"=>$user),
-					1=>array("tipo"=>"s", "dato"=>"01/$mes/$año"),
-					2=>array("tipo"=>"s", "dato"=>"01/$mes/$año"),
-					3=>array("tipo"=>"s", "dato"=>$user),
-					4=>array("tipo"=>"s", "dato"=>"01/$mes/$año"),
-					5=>array("tipo"=>"s", "dato"=>"01/$mes/$año"),
-					6=>array("tipo"=>"s", "dato"=>$user),
-					7=>array("tipo"=>"s", "dato"=>"01/$mes/$año"),
-					8=>array("tipo"=>"s", "dato"=>"01/$mes/$año"),
-					9=>array("tipo"=>"s", "dato"=>$user),
-				   10=>array("tipo"=>"s", "dato"=>"01/$mes/$año"),
-				   11=>array("tipo"=>"s", "dato"=>"01/$mes/$año")
-		          );
-		$query = "select ID, 
-				         DATE_FORMAT(FECHA, '%d/%m/%Y') AS FECHA, 
-				         IFNULL(IF(CONCEPTO6='NULL', NULL, concepto6),DESCRIPCION) AS DESCRIPCION, 
-				         IMPORTE, 
+	private function agregaFiltroFechas($campo, $desde, $hasta, &$filtro) {
+		$where = '';
+		if ($desde !== '') {
+			$where .= " and $campo >= STR_TO_DATE(?, '%d/%m/%Y')";
+			$filtro[] = array("tipo"=>"s", "dato"=>$desde);
+		}
+		if ($hasta !== '') {
+			$where .= " and $campo < DATE_ADD(STR_TO_DATE(?, '%d/%m/%Y'), INTERVAL 1 DAY)";
+			$filtro[] = array("tipo"=>"s", "dato"=>$hasta);
+		}
+		return $where;
+	}
+
+	public function listaMovimiento($user, $desde = '', $hasta = '') {
+		$filtro = array(array("tipo"=>"s", "dato"=>$user));
+		$fechasMovimiento = $this->agregaFiltroFechas("FECHA", $desde, $hasta, $filtro);
+		$filtro[] = array("tipo"=>"s", "dato"=>$user);
+		$fechasSplitExcluido = $this->agregaFiltroFechas("FECHA", $desde, $hasta, $filtro);
+		$filtro[] = array("tipo"=>"s", "dato"=>$user);
+		$fechasRecordatorio = $this->agregaFiltroFechas("FECHA", $desde, $hasta, $filtro);
+		$filtro[] = array("tipo"=>"s", "dato"=>$user);
+		$fechasSplit = $this->agregaFiltroFechas("FECHA", $desde, $hasta, $filtro);
+
+		$query = "select ID,
+				         DATE_FORMAT(FECHA, '%d/%m/%Y') AS FECHA,
+				         IFNULL(IF(CONCEPTO6='NULL', NULL, concepto6),DESCRIPCION) AS DESCRIPCION,
+				         IMPORTE,
 				         VISA,
-				         null as split
+				         null as split,
+				         FECHA as FECHA_ORDEN
 				    from movimiento MO
-				   where usuario = ? 
-				     and FECHA >= STR_TO_DATE(?, '%d/%m/%Y') 
-				     and FECHA <= last_day(STR_TO_DATE(?, '%d/%m/%Y'))
-				     and id not in (select mov_id from split where usuario = ? and FECHA >= STR_TO_DATE(?, '%d/%m/%Y') and FECHA <= last_day(STR_TO_DATE(?, '%d/%m/%Y')))
+				   where usuario = ? $fechasMovimiento
+				     and id not in (select mov_id from split where usuario = ? $fechasSplitExcluido)
                    union
-                  select ID, 
-                         DATE_FORMAT(FECHA, '%d/%m/%Y') AS FECHA, 
-                         DESCRIPCION, 
-                         IMPORTE, 
+                  select ID,
+                         DATE_FORMAT(FECHA, '%d/%m/%Y') AS FECHA,
+                         DESCRIPCION,
+                         IMPORTE,
                          0 VISA,
-				         null as split
-                    from recordatorio 
-                   where usuario = ? 
-                     and FECHA >= STR_TO_DATE(?, '%d/%m/%Y') 
-                     and FECHA <= last_day(STR_TO_DATE(?, '%d/%m/%Y'))
+				         null as split,
+				         FECHA as FECHA_ORDEN
+                    from recordatorio
+                   where usuario = ? $fechasRecordatorio
 				   union
-				  select mov_id as ID, 
-                         DATE_FORMAT(FECHA, '%d/%m/%Y') AS FECHA, 
-                         DESCRIPCION, 
-                         IMPORTE, 
+				  select mov_id as ID,
+                         DATE_FORMAT(FECHA, '%d/%m/%Y') AS FECHA,
+                         DESCRIPCION,
+                         IMPORTE,
                          -1 VISA,
-					     id as split
-				    from split 
-				   where usuario = ? 
-				     and FECHA >= STR_TO_DATE(?, '%d/%m/%Y') 
-				     and FECHA <= last_day(STR_TO_DATE(?, '%d/%m/%Y'))
-                   order 
-		              by FECHA desc, id desc";
+					     id as split,
+					     FECHA as FECHA_ORDEN
+				    from split
+				   where usuario = ? $fechasSplit
+                   order by FECHA_ORDEN desc, ID desc";
 		$link = new Conexion();
 		$data = $link->consulta($query, $filtro);
 		$link->close();

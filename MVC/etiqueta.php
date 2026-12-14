@@ -115,6 +115,33 @@ public function BuscaId($etiqueta) {
 		$link->close();
 		return $reg;
 	}
+
+	private function buscaPorIds($usuario, $ids, $tabla, $columna) {
+		$ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+		if (count($ids) === 0) return array();
+		$marcadores = implode(',', array_fill(0, count($ids), '?'));
+		$filtro = array(array("tipo"=>"s", "dato"=>$usuario));
+		foreach ($ids as $id) $filtro[] = array("tipo"=>"i", "dato"=>$id);
+		$query = "select relacion.$columna as ref_id, etiqueta.descripcion
+				    from $tabla relacion
+				    join etiqueta on etiqueta.id = relacion.eti_id
+				     and etiqueta.usuario = relacion.usuario
+				   where relacion.usuario = ?
+				     and relacion.$columna in ($marcadores)
+				   order by etiqueta.descripcion";
+		$link = new Conexion();
+		$reg = $link->consulta($query, $filtro);
+		$link->close();
+		return $reg;
+	}
+
+	public function BuscaIds($usuario, $ids) {
+		return $this->buscaPorIds($usuario, $ids, 'movimiento_etiqueta', 'mov_id');
+	}
+
+	public function BuscaIdsSplit($usuario, $ids) {
+		return $this->buscaPorIds($usuario, $ids, 'split_etiqueta', 'spl_id');
+	}
 	
 
 	public function listaEtiqueta () {

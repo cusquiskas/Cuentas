@@ -137,6 +137,37 @@
         	$link->close();
         	return $reg;
         }
+
+        private function buscaPorIds($usuario, $ids, $tabla, $columna) {
+            $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+            if (count($ids) === 0) return array();
+            $marcadores = implode(',', array_fill(0, count($ids), '?'));
+            $filtro = array(array("tipo"=>"s", "dato"=>$usuario));
+            foreach ($ids as $id) $filtro[] = array("tipo"=>"i", "dato"=>$id);
+            $query = "select relacion.$columna as ref_id,
+                             piso.nombre piso_nombre,
+                             propietario.nombre pro_nombre
+                        from $tabla relacion
+                        join piso on piso.id = relacion.piso_id
+                         and piso.usuario = relacion.usuario
+                        join propietario on propietario.id = piso.propietario
+                         and propietario.usuario = piso.usuario
+                       where relacion.usuario = ?
+                         and relacion.$columna in ($marcadores)
+                       order by piso.nombre, propietario.nombre";
+            $link = new Conexion();
+            $reg = $link->consulta($query, $filtro);
+            $link->close();
+            return $reg;
+        }
+
+        public function BuscaIds($usuario, $ids) {
+            return $this->buscaPorIds($usuario, $ids, 'movimiento_piso', 'mov_id');
+        }
+
+        public function BuscaIdsSplit($usuario, $ids) {
+            return $this->buscaPorIds($usuario, $ids, 'split_piso', 'spl_id');
+        }
         
         
     }

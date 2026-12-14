@@ -1,6 +1,7 @@
 <?php
  error_reporting(E_ALL ^ E_NOTICE);
  session_start();
+ if (!isset($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
  require_once('MVC/home.php');
 ?>
 <!DOCTYPE HTML>
@@ -9,11 +10,15 @@
   <!--<link href="img/fijas/logo.png" rel="shortcut icon" type="image/png">-->
   <link href='img/fijas/Thrawn.ico' rel='shortcut icon' type='image/x-icon'>
   <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+  <meta name="csrf-token" content="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
   <!-- BOOTSTROP 3 -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.11/css/dataTables.bootstrap.min.css">
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
-  <script src="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.11/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.11/js/dataTables.bootstrap.min.js"></script>
   <link href="css/datetimepicker.css" rel="stylesheet" type="text/css">
   <link href="css/style.css" rel="stylesheet" type="text/css">
 
@@ -30,11 +35,10 @@
    if ($Enlace->getEnlace()=='GestionaTarjetas')    echo '<script src="js/tarjeta.js" type="text/javascript"></script>';
    if ($Enlace->getEnlace()=='GestionaPropietario') echo '<script src="js/propietario.js" type="text/javascript"></script>';
    if ($Enlace->getEnlace()=='GestionaPiso')        echo '<script src="js/piso.js" type="text/javascript"></script>';
-   if ($Enlace->getEnlace()=='AsignaEtiqueta')      echo '<script src="js/etiquetado.js" type="text/javascript"></script>';
-   if ($Enlace->getEnlace()=='AsignaEtiquetaSplit') echo '<script src="js/etiquetado.js" type="text/javascript"></script>';
-   if ($Enlace->getEnlace()=='CambiaNombre')        echo '<script src="js/renombra.js" type="text/javascript"></script>';
    if ($Enlace->getEnlace()=='VerEstadistica')      echo '<script src="js/estadistica.js" type="text/javascript"></script>';
-   if ($Enlace->getEnlace()=='Split')               echo '<script src="js/split.js" type="text/javascript"></script>';
+   echo '<script src="js/etiquetado.js" type="text/javascript"></script>';
+   echo '<script src="js/split.js" type="text/javascript"></script>';
+   echo '<script src="js/renombra.js" type="text/javascript"></script>';
    if ($Usuario->getId() == "")                     echo '<script src="js/login.js" type="text/javascript"></script>';
   ?>
  </head>

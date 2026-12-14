@@ -1,25 +1,27 @@
 <?php
 class modeloBusqueda {
-	private $año;
-	private $mes;
 	private $dia;
+	private $desde;
+	private $hasta;
 	
-	function setAño($año) { $_SESSION['data']['buscar']['movimiento']['año'] = $año; $this->año = $año; }
-	function setMes($mes) { $_SESSION['data']['buscar']['movimiento']['mes'] = $mes; $this->mes = $mes; }
 	function setDia($dia) { $_SESSION['data']['buscar']['movimiento']['dia'] = $dia; $this->dia = $dia; }
+	function setDesde($desde) { $_SESSION['data']['buscar']['movimiento']['desde'] = $desde; $this->desde = $desde; }
+	function setHasta($hasta) { $_SESSION['data']['buscar']['movimiento']['hasta'] = $hasta; $this->hasta = $hasta; }
 	
-    function getAño() { return $this->año; }
-	function getMes() { return $this->mes; }
 	function getDia() { return $this->dia; }
+	function getDesde() { return $this->desde; }
+	function getHasta() { return $this->hasta; }
 	
 	function __construct() {
+		$this->desde = isset($_SESSION['data']['buscar']['movimiento']['desde'])
+			? $_SESSION['data']['buscar']['movimiento']['desde']
+			: '';
+		$this->hasta = isset($_SESSION['data']['buscar']['movimiento']['hasta'])
+			? $_SESSION['data']['buscar']['movimiento']['hasta']
+			: '';
 		if (isset($_SESSION['data']['buscar']['movimiento']['dia'])) {
-			$this->año = $_SESSION['data']['buscar']['movimiento']['año'];
-		    $this->mes = $_SESSION['data']['buscar']['movimiento']['mes'];
-		    $this->dia = $_SESSION['data']['buscar']['movimiento']['dia'];
+			$this->dia = $_SESSION['data']['buscar']['movimiento']['dia'];
 		} else {
-			$this->setAño(date("Y", time()));
-			$this->setMes(date("m", time()));
 			$this->setDia("28/".date("m/Y", time()));
 		}
 	}

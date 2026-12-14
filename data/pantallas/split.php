@@ -5,7 +5,7 @@
 	  <div class="modal-header btn-primary">
 	   <h4 class="modal-title">Split del Movimiento</h4>
 	  </div>
-	  <form role="form" name="frmSplitMovimiento" method="post">
+	  <form role="form" name="frmSplitMovimiento" method="post" class="ajax-modal-form" data-original-amount="<?php echo htmlspecialchars($reg["importe"], ENT_QUOTES, 'UTF-8'); ?>">
 	  <div class="modal-body" id="cuerpo_formulario">
 	    <div class="row">
 	      <div class="col-sm-1">
@@ -14,16 +14,22 @@
 	      <div class="col-sm-8">
 	       <div class="form-group">
 	      <label for="descripcion">Descripción:</label>
-	      <input type="text" class="form-control" name="descripcion[]" required value="<?php echo $reg["descripcion"];?>">
+	      <input type="text" class="form-control" name="descripcion[]" required value="<?php echo htmlspecialchars($reg["descripcion"], ENT_QUOTES, 'UTF-8'); ?>">
 	    </div>
 	      </div>
 	      <div class="col-sm-3">
 	       <div class="form-group">
 		<label for="importe">Importe:</label>
-		<input class="form-control dissabled" name="importe[]" type="number" step="0.01" readonly value="<?php echo $reg["importe"];?>">
+		<input class="form-control dissabled" name="importe[]" type="number" step="0.01" readonly value="<?php echo htmlspecialchars($reg["importe"], ENT_QUOTES, 'UTF-8'); ?>">
 	       </div>
 	      </div>
 	   </div>
+	   <?php if (!isset($ajaxModal) || !$ajaxModal) { ?>
+	   <script>
+	      $("#modalGestionSplit").modal();
+	      initImporte(<?php echo $reg["importe"];?>);
+	   </script>
+	   <?php } ?>
 	   <div class="row">
 	      <div class="col-sm-1">
 	       <div class="form-group">
@@ -46,18 +52,15 @@
 	   </div> 
 	  </div>
 	  <div class="modal-footer">
+	    <input type="hidden" name="accion" value="GuardarSplit">
 	    <input type="hidden" name="irA" value="ListadoMovimiento">
 	    <input type="hidden" name="mov_id" value="<?php echo $Enlace->getExtra();?>">
-	    <input type="hidden" name="fecha" value="<?php echo $reg["fecha"];?>">
-	    <button type="submit" name="accion" value="GuardarSplit" class="btn btn-default">Guardar</button>
-	    <button type="submit" name="accion" value="BorrarSplit"  class="btn btn-default">Borrar</button>
+	    <input type="hidden" name="fecha" value="<?php echo htmlspecialchars($reg["fecha"], ENT_QUOTES, 'UTF-8'); ?>">
+	    <button type="submit" class="btn btn-default" data-ajax-action="GuardarSplit">Guardar</button>
+	    <button type="submit" class="btn btn-default" data-ajax-action="BorrarSplit" formnovalidate>Borrar</button>
 	    <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
 	  </div>
 	 </form> 
 	</div>
    </div>
   </div>
-  <script> 
-  	$("#modalGestionSplit").modal();
-  	initImporte(<?php echo $reg["importe"];?>); 
-  </script>

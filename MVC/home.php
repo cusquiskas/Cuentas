@@ -25,10 +25,38 @@ require_once('MVC/servicio/estructura.php');
 
  if (isset($_POST['irA'])) { $Enlace->setEnlace($_POST['irA'], $_POST['scroll'] ?? 0, $_POST['extra'] ?? null); }
  
- if (isset($_POST['muestraMes'])) {
-  $Buscar->setMes($_POST['muestraMes']);
-  $Buscar->setAño($_POST['muestraAnyo']);
-  $Buscar->setDia($_POST["calculaDia"]);
+ if (isset($_POST['desde']) || isset($_POST['hasta'])) {
+  $desdeEntrada = $_POST['desde'] ?? '';
+  $hastaEntrada = $_POST['hasta'] ?? '';
+  if (!is_string($desdeEntrada) || !is_string($hastaEntrada)) {
+   new Excepcion("Las fechas de filtro no son válidas", 1);
+  } else {
+   $desde = trim($desdeEntrada);
+   $hasta = trim($hastaEntrada);
+   foreach (array($desde, $hasta) as $fecha) {
+    if ($fecha === '') continue;
+    $fechaValidada = DateTime::createFromFormat('!d/m/Y', $fecha);
+    $erroresFecha = DateTime::getLastErrors();
+    if (!$fechaValidada ||
+        ($erroresFecha !== false && ($erroresFecha['warning_count'] > 0 || $erroresFecha['error_count'] > 0)) ||
+        $fechaValidada->format('d/m/Y') !== $fecha) {
+     new Excepcion("La fecha de filtro debe tener el formato DD/MM/AAAA", 1);
+    }
+   }
+   if ($desde !== '' && $hasta !== '') {
+    $desdeFecha = DateTime::createFromFormat('!d/m/Y', $desde);
+    $hastaFecha = DateTime::createFromFormat('!d/m/Y', $hasta);
+    if ($desdeFecha && $hastaFecha && $desdeFecha > $hastaFecha) {
+     new Excepcion("La fecha Desde no puede ser posterior a Hasta", 1);
+    }
+   }
+   $Buscar->setDesde($desde);
+   $Buscar->setHasta($hasta);
+  }
+ }
+ if (isset($_POST['calculaDia'])) {
+  if (is_string($_POST['calculaDia'])) $Buscar->setDia($_POST['calculaDia']);
+  else new Excepcion("La fecha del saldo no es válida", 1);
  }
  
  if (isset($_POST['consultaAnyo'])) {
