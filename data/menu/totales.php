@@ -9,8 +9,8 @@
  </div>
 </p>
 
-<p>Saldo real: <?php echo number_format($Movimiento->saldoReal($Usuario->getId(), $Buscar->getDia()),2,',','.'); ?> €</p>
-<p>Saldo Estimado: <?php echo number_format($Movimiento->saldoEstimado($Usuario->getId(), $Buscar->getDia()),2,',','.'); ?> €</p>
+<p>Saldo real: <?php echo @number_format($Movimiento->saldoReal($Usuario->getId(), $Buscar->getDia()),2,',','.'); ?> €</p>
+<p>Saldo Estimado: <?php echo @number_format($Movimiento->saldoEstimado($Usuario->getId(), $Buscar->getDia()),2,',','.'); ?> €</p>
 
 <div class="row">
   <div class="col-xs-6">
