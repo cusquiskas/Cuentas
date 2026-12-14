@@ -1,7 +1,14 @@
 <?php
+ ob_start();
  error_reporting(E_ALL ^ E_NOTICE);
  require_once('MVC/sesion.php');
  iniciaSesionAplicacion();
+ $esPantallaRecuperacion = isset($_GET['restablecer']) || isset($_GET['recuperar']) ||
+  in_array($_POST['accion'] ?? '', array('SolicitarRecuperacionClave', 'RestablecerClave'), true);
+ if (isset($_GET['restablecer']) || (($_POST['accion'] ?? '') === 'RestablecerClave')) {
+  header('Referrer-Policy: no-referrer');
+  header('Cache-Control: no-store, private');
+ }
  if (!isset($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
  require_once('MVC/home.php');
 ?>
@@ -40,11 +47,11 @@
    echo '<script src="js/etiquetado.js" type="text/javascript"></script>';
    echo '<script src="js/split.js" type="text/javascript"></script>';
    echo '<script src="js/renombra.js" type="text/javascript"></script>';
-   if ($Usuario->getId() == "")                     echo '<script src="js/login.js" type="text/javascript"></script>';
+   if ($Usuario->getId() == "" || $esPantallaRecuperacion) echo '<script src="js/login.js" type="text/javascript"></script>';
   ?>
  </head>
  <body onLoad='<?php if ($controlError->hayError() > 0) echo '$("#modalMuestraErrores").modal();'; ?>'>
- <?php if ($Usuario->getId() == "") require ('login.php'); else require ('home.php'); ?>
+ <?php if ($Usuario->getId() == "" || $esPantallaRecuperacion) require ('login.php'); else require ('home.php'); ?>
  <script>
   <?php if ($Enlace->getScroll() > 0) { ?> if (typeof (document.body.scrollTop) == 'undefined') document.documentElement.scrollTop = <?php echo $Enlace->getScroll(); ?>; else document.body.scrollTop = <?php echo $Enlace->getScroll(); } ?>;
  </script>

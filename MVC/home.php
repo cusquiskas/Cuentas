@@ -4,6 +4,7 @@ require_once 'MVC/servicio/excepcion.php';
 require_once 'MVC/modelo/iniciador.php';
 
 require_once 'MVC/usuario.php';
+require_once 'MVC/recuperacion_clave.php';
 require_once 'MVC/enlace.php';
 require_once 'MVC/busqueda.php';
 require_once 'MVC/recordatorio.php';
@@ -78,6 +79,49 @@ require_once('MVC/servicio/estructura.php');
    case 'identificacion':
     $Usuario->valida(["clave"=>$_POST["password"]]);
     break;
+   case 'SolicitarRecuperacionClave':
+    if (!validaCsrfAplicacion($_POST['csrf_token'] ?? null)) {
+     new Excepcion('El formulario ha caducado. Recarga la página e inténtalo de nuevo.', 1);
+     break;
+    }
+    $correo = $_POST['email'] ?? null;
+    if (is_string($correo)) {
+     $correo = trim($correo);
+     if (strlen($correo) <= 254 && filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+      $RecuperacionClave->solicitar($correo);
+     }
+    }
+    $_SESSION['recuperacion_clave_mensaje'] = 'Si el correo está asociado a una cuenta, recibirás un enlace para cambiar la contraseña.';
+    header('Location: index.php?recuperar=1', true, 303);
+    exit;
+   case 'RestablecerClave':
+    if (!validaCsrfAplicacion($_POST['csrf_token'] ?? null)) {
+     new Excepcion('El formulario ha caducado. Recarga la página e inténtalo de nuevo.', 1);
+     break;
+    }
+    $token = $_POST['token'] ?? null;
+    $claveHash = $_POST['clave'] ?? null;
+    if (!is_string($token) || !$RecuperacionClave->tokenValido($token)) {
+     new Excepcion('El enlace no es válido o ha caducado. Solicita uno nuevo.', 1);
+     break;
+    }
+    if (!is_string($claveHash) || !preg_match('/\A[a-f0-9]{32}\z/', $claveHash)) {
+     new Excepcion('La contraseña nueva no es válida. Inténtalo otra vez.', 1);
+     break;
+    }
+    if (!$RecuperacionClave->cambiarClave($token, $claveHash)) {
+     new Excepcion('No se pudo cambiar la contraseña. Solicita un enlace nuevo e inténtalo otra vez.', 1);
+     break;
+    }
+    $Usuario->setUsuario();
+    $_SESSION = array();
+    if (!rotaSesionAplicacion()) {
+     new Excepcion('La contraseña se cambió, pero no se pudo renovar la sesión. Vuelve a iniciar sesión.', 1);
+     break;
+    }
+    $_SESSION['clave_actualizada'] = true;
+    header('Location: index.php', true, 303);
+    exit;
    case 'EliminaRegistro':
    	$Movimiento->delete(array('usuario'=>$Usuario->getId(), 'id'=>(int)$_POST['id']));
    	$Enlace->setEnlace('EliminaMovimiento');

@@ -19,3 +19,16 @@ function submita() {
 	v.submit(); 
 
 }
+
+function preparaCambioClave(form) {
+	var password = document.getElementById('nuevaClave');
+	var confirmacion = document.getElementById('confirmacionClave');
+	if (password.value !== confirmacion.value) {
+		alert('Las contraseñas no coinciden.');
+		return false;
+	}
+	form.elements['clave'].value = MD5(password.value);
+	password.value = '';
+	confirmacion.value = '';
+	return true;
+}

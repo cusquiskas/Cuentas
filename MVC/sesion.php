@@ -30,4 +30,10 @@ function rotaSesionAplicacion() {
 	$_SESSION['__session_hardened'] = true;
 	return true;
 }
+
+function validaCsrfAplicacion($token) {
+	return is_string($token) &&
+		isset($_SESSION['csrf_token']) &&
+		hash_equals($_SESSION['csrf_token'], $token);
+}
 ?>
