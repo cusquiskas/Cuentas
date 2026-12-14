@@ -33,6 +33,10 @@
  		$reg = $link->consulta($query,$filtro);
  		$link->close();
  		if ($reg[0]['num']==1) {
+			if (!rotaSesionAplicacion()) {
+				new Excepcion('No se pudo iniciar una sesión segura', 1);
+				return;
+			}
  			$this->setUsuario($this->recupera($reg[0]['id']));
  		} else {
  			new Excepcion('Usuario o contraseña no válido', 1);

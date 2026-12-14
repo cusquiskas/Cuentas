@@ -1,6 +1,7 @@
 <?php
  error_reporting(E_ALL ^ E_NOTICE);
- session_start();
+ require_once('MVC/sesion.php');
+ iniciaSesionAplicacion();
  if (!isset($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
  require_once('MVC/home.php');
 ?>
@@ -26,7 +27,7 @@
   <script src="js/bootbox.min.js" type="text/javascript"></script>
   <!-- http://bootboxjs.com/examples.html -->
   <script src="js/funciones.js" type="text/javascript"></script>
-  <script><?php echo "var PHPSESSION='".session_id()."';"; ?></script>
+  <?php if ($Usuario->getId() == "") echo "<script>var PHPSESSION='".session_id()."';</script>"; ?>
   <?php 
    if ($Enlace->getEnlace()=='NuevoRegistro')       echo '<script src="js/registro.js" type="text/javascript"></script>';
    if ($Enlace->getEnlace()=='EliminaMovimiento')   echo '<script src="js/registro.js" type="text/javascript"></script>';

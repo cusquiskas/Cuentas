@@ -42,7 +42,17 @@
 
 <div class="row">
  <div class="col-sm-12">
-  <label>Reglas actuales:</label>
+  <div class="clearfix">
+   <label class="pull-left">Reglas actuales:</label>
+   <button type="button" class="btn btn-primary btn-sm pull-right" id="ejecutarEtiquetadoAutomatico">Ejecutar</button>
+  </div>
+  <p class="help-block">Revisa los movimientos del usuario y añade las etiquetas que coincidan con las reglas. Las etiquetas existentes se mantienen.</p>
+  <div id="progresoEtiquetadoAutomatico" style="display:none" aria-live="polite">
+   <p id="estadoEtiquetadoAutomatico"></p>
+   <div class="progress">
+    <div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="width:0%">0%</div>
+   </div>
+  </div>
   <table class="table table-striped">
    <thead><tr><th>Nombre</th><th>Patrones</th><th>Etiqueta</th><th></th></tr></thead>
    <tbody>

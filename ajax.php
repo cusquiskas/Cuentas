@@ -1,6 +1,7 @@
 <?php
 error_reporting(E_ALL ^ E_NOTICE);
-session_start();
+require_once('MVC/sesion.php');
+iniciaSesionAplicacion();
 
 function respuestaAjax($mensaje, $estado) {
 	header('Content-Type: application/json; charset=utf-8');
@@ -21,7 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		'BorrarRecordatorio',
 		'GuardarSplit',
 		'BorrarSplit',
-		'GuardarDescripcion'
+		'GuardarDescripcion',
+		'EjecutarEtiquetadoAutomatico'
 	);
 	if (!in_array($_POST['accion'] ?? '', $accionesPermitidas, true)) {
 		respuestaAjax(array('ok'=>false, 'messages'=>array('Acción no permitida.')), 400);
@@ -33,6 +35,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 require_once('MVC/home.php');
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'EjecutarEtiquetadoAutomatico') {
+	$cursorEntrada = $_POST['cursor'] ?? '0';
+	$cursor = (is_string($cursorEntrada) || is_int($cursorEntrada))
+		? filter_var($cursorEntrada, FILTER_VALIDATE_INT, array('options'=>array('min_range'=>0)))
+		: false;
+	if ($cursor === false) {
+		respuestaAjax(array('ok'=>false, 'messages'=>array('Cursor de proceso no válido.')), 400);
+	}
+
+	try {
+		$EtiquetaAutomatica = new EtiquetaAutomatica();
+		$resultado = $EtiquetaAutomatica->aplicarLote($Usuario->getId(), $cursor);
+		$errores = array();
+		foreach ($GLOBALS['__listaExcepciones'] as $excepcion) {
+			if ($excepcion->getCode() !== 0) $errores[] = $excepcion->getMessage();
+		}
+		if (count($errores) > 0) {
+			respuestaAjax(array('ok'=>false, 'messages'=>$errores), 500);
+		}
+		respuestaAjax(array_merge(array('ok'=>true, 'messages'=>array()), $resultado), 200);
+	} catch (RuntimeException $error) {
+		error_log("Error al aplicar las etiquetas automáticas: ".$error->getMessage());
+		respuestaAjax(array('ok'=>false, 'messages'=>array('No se pudo completar el lote de etiquetado automático.')), 500);
+	}
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['listado'])) {
 	$Enlace->setEnlace('ListadoMovimiento');

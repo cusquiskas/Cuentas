@@ -71,7 +71,8 @@ require_once('MVC/servicio/estructura.php');
   switch ($_POST['accion']) {
    case 'logout':
     $Usuario->setUsuario();
-    unset($_SESSION['data']);
+    $_SESSION = array();
+    if (!rotaSesionAplicacion()) new Excepcion('No se pudo cerrar la sesión de forma segura', 1);
     break;
   
    case 'identificacion':
