@@ -118,5 +118,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 http_response_code(400);
-echo 'Solicitud no válida.';
+echo 'Solicitud no válida. ';
 ?>
